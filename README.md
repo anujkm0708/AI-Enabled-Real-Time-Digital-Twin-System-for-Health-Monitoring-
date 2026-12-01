@@ -2,7 +2,7 @@
 
 Real-time health monitoring, fault detection, and remaining-life estimation for **aero piston engines (Rotax-class, turbocharged 4-stroke)** used in MALE UAVs. The system is fully software-simulated and demonstrates the pipeline from sensor to cockpit decision.
 
-> **Status:** v2.1 — calibrated, stateful digital twin with a Kalman state estimator. See [CHANGELOG.md](CHANGELOG.md) and [Known Limitations](#known-limitations).
+> **Status:** v2.3 — calibrated, stateful digital twin (v2.1), leak-free conformal RUL pipeline (v2.2), and mission-grouped classifier validation with low-severity retraining (v2.3). Validated in simulation; see [CHANGELOG.md](CHANGELOG.md) and [Known Limitations](#known-limitations).
 
 ---
 
@@ -21,7 +21,7 @@ PYTHONPATH=. python3 models/fault_classifier.py
 PYTHONPATH=. python3 models/rul_predictor.py
 cd ..
 
-# 3. Run the test suite (13 tests)
+# 3. Run the test suite (23 tests: 13 twin + 10 RUL)
 PYTHONPATH=aerotwin_ml:. python3 -m pytest tests -q
 
 # 4. Start the backend
@@ -79,15 +79,16 @@ Notes:
 | Input Validator | `aerotwin_ml/models/digital_twin.py` | Checks throttle/RPM inputs before the twin trusts them |
 | Corroborator | `aerotwin_ml/models/digital_twin.py` | Persistence + multi-sensor cross-check |
 | Anomaly Detector | `aerotwin_ml/models/anomaly_detector.py` | Isolation Forest on residuals (unsupervised) |
-| Fault Classifier | `aerotwin_ml/models/fault_classifier.py` | Random Forest, 9 classes (healthy + 8 faults) |
-| RUL Predictor | `aerotwin_ml/models/rul_predictor.py` | Gradient Boosting regression (hours remaining) |
+| Fault Classifier | `aerotwin_ml/models/fault_classifier.py` | Random Forest, 9 classes (healthy + 8 faults), trained on `severity >= 0.15` |
+| Classifier Evaluation | `aerotwin_ml/models/evaluate_classifier.py` | Mission-grouped CV (`GroupKFold`) + low-severity/noise stress suite |
+| RUL Predictor | `aerotwin_ml/models/rul_predictor.py` | Leak-free 10/50/90 quantile Gradient Boosting + CQR conformal intervals |
 | SHAP Explainer | `aerotwin_ml/models/explainability.py` | Plain-English reason per prediction |
 | Health Index | `aerotwin_ml/models/health_index.py` | Subsystem health scores |
 | Mission Report | `aerotwin_ml/models/mission_report.py` | PDF / CSV debrief export |
 | Telemetry Source | `aerotwin_ml/models/telemetry_source.py` | Abstraction for simulator / CAN / ECU input |
 | Backend API | `backend/main.py` | FastAPI: sim loop, WebSocket, REST, SQLite |
 | Dashboard | `frontend/index.html` | Single-file vanilla JS + Chart.js SPA |
-| Tests | `tests/test_digital_twin.py` | 13 pytest acceptance tests for the twin |
+| Tests | `tests/test_digital_twin.py`, `tests/test_rul_predictor.py` | 23 pytest acceptance tests (13 twin + 10 RUL) |
 
 ---
 
@@ -120,18 +121,20 @@ The ML models are genuinely trained (`.joblib` artifacts), SHAP runs a real `Tre
 
 ---
 
-## Results (measured on simulated data)
+## Results (validated in simulation)
 
 | Check | Result |
 |---|---|
-| Test suite | 13 / 13 pytest tests pass |
-| Fault detection latency, severity 0.7, cruise, all 8 fault types, 5 seeds | 5–10 s |
-| Fault detection latency, severity 0.3 | up to about 20 s |
-| Healthy cruise, corroborator false flags after 60 s warm-up, 5 seeds | 0 |
-| Input fault (RPM +800) | detected within 3 ticks (test_5) |
-| `wear_index` vs simulator degradation over a long cruise | strong correlation, asserted in test_4 |
+| Test suite (`tests/`) | 23 / 23 pytest tests pass (13 digital twin + 10 RUL) |
+| Fault detection latency, severity 0.7, cruise, all 8 fault types | 5–10 s (<= 30 s asserted in `test_3_fault_detection`) |
+| Healthy cruise, corroborator false flags after 60 s warm-up | 0 (< 1% asserted in `test_1_false_alarm_rate`) |
+| Input fault (RPM +800) | detected within 3 ticks (`test_5_corrupt_rpm_input_fault`) |
+| `wear_index` vs simulator degradation over 20,000 s cruise | correlation >= 0.9 (`0.992` in `test_4_slow_wear_wear_index`) |
+| Fault Classifier `GroupKFold(5)` on `aerotwin_dataset.csv` (`severity >= 0.15`) | Macro F1 **0.697** across all 9 classes; **0.896** across the 7 multi-mission classes (up from **0.282** with old `> 0.6` filter) |
+| Fault Classifier unseen-mission stress suite (sev 0.2–1.0, 3 seeds × 3 altitudes × 3 ambients) | Macro F1 **0.888** at 1.0× noise (**0.879** at 2.0× noise); sev 0.2 acc **58.1%** (was 2.0%), sev 0.3 **83.5%** (was 12.3%), sev 0.5 **95.8%**; full-mission healthy FPR **0.049%** |
+| Leak-Free RUL (`v2.2`, 35 simulated engines, engine-level split 21/7/7) | MAE **20.62 h** on 7 unseen engines (1,106 samples); 80% conformal coverage **82.0%**; mean interval width **76.8 h** |
 
-**Not yet re-validated:** the classifier F1 and RUL scores reported in earlier versions (F1 = 1.00, RUL MAE ~2.7 h, R² ~0.958) came from random row-level train/test splits. The RUL model also used the simulator's hidden `degradation` value as an input. Treat those figures as optimistic until they are re-measured with mission-grouped cross-validation and a leak-free RUL input (see Known Limitations).
+Details of the grouped-CV confusion matrix and per-class precision/recall are saved in `aerotwin_ml/data/processed/classifier_evaluation.md`. In `aerotwin_dataset.csv`, `injector_abnormality` and `lubrication_degradation` appear in only 1 mission each due to uniform random fault sampling across 25 faulty missions, so those two classes score 0.00 in `GroupKFold` on that CSV alone; on the unseen multi-mission stress suite (all 8 fault types across 3 seeds × 3 altitudes), their F1 scores are **0.902** and **0.734**.
 
 ---
 
@@ -168,7 +171,7 @@ The ML models are genuinely trained (`.joblib` artifacts), SHAP runs a real `Tre
 }
 ```
 
-`engine_state` and `input_fault` were added in v2.1. They are additive, and all earlier keys are unchanged. Values above are illustrative.
+`engine_state`, `input_fault` (v2.1), and `rul_prediction` (v2.2, structured dict with `estimated_rul`, `lower_bound`, `upper_bound`, `confidence`, `validity`, `main_evidence`, and `mahalanobis_dist`) are additive; all earlier keys are unchanged. Values above are illustrative.
 
 ### REST Endpoints
 
@@ -193,9 +196,9 @@ The ML models are genuinely trained (`.joblib` artifacts), SHAP runs a real `Tre
 
 **Anomaly Detector (Isolation Forest)** — 7 residual features, trained unsupervised on healthy data only (contamination 2%). Outputs a score in [0, 1] and a binary flag.
 
-**Fault Classifier (Random Forest, 300 trees)** — 9 features (7 residuals, throttle, RPM). Classes: `none` plus the 8 fault types above. Trained on labeled simulator runs; ramp-in samples with low severity are currently excluded from training.
+**Fault Classifier (Random Forest, 300 trees)** — 9 features (7 residuals, throttle, RPM). Classes: `none` plus the 8 fault types above. Trained on `none` plus fault samples with `fault_severity >= 0.15` (excluding only the earliest ~3 s ramp-in ticks where perturbations remain within sensor noise), and evaluated via `GroupKFold(n_splits=5)` on `mission_id` plus an unseen-mission stress suite (`models/evaluate_classifier.py`).
 
-**RUL Predictor (Gradient Boosting)** — 8 features (5 residuals, degradation, throttle, RPM); output capped at 500 h. **Known issue:** `degradation` is a simulator-internal value with no real-engine equivalent. The planned fix is to use the estimator's `wear_index` instead.
+**RUL Predictor (v2.2, Leak-Free Conformal Quantile Gradient Boosting)** — 13 observable rolling-window features over a 50-hour window (`temp_delta_vs_base`, `temp_slope`, `oil_press_delta_vs_base`, `oil_press_slope`, `vibration_delta_vs_base`, `vibration_slope`, `rpm_instability`, `fuel_flow_change_vs_base`, `health_index`, `health_index_slope`, `health_index_lag100h`, observable `wear_index`, `operating_hours`). Trains 10th/50th/90th percentile Gradient Boosting models with Conformalized Quantile Regression (CQR) calibration on an engine-level split (60% train / 20% calibration / 20% test). Enforces zero leakage via `assert_no_degradation_leak()`, runs automated `VALID` / `DEGRADED` / `INVALID` validity checks (history length, sensor bounds, Mahalanobis OOD distance), and ranks directional physical evidence.
 
 **Corroboration (rule-based)** — a channel counts only if it exceeds its calibrated threshold on at least 3 of the last 5 ticks. Only CHT flagged while oil temperature and vibration are normal gives `likely_instrumentation_fault` (advisory). One sensor gives `single_sensor_anomaly` (advisory). Two to three sensors give `corroborated_anomaly` (warning). Four or more give `corroborated_anomaly` (critical).
 
@@ -203,11 +206,10 @@ The ML models are genuinely trained (`.joblib` artifacts), SHAP runs a real `Tre
 
 ## Known Limitations
 
-- **Simulator-only validation.** The twin is calibrated on simulator runs and everything is tested against the same simulator. No real engine data has been used.
-- **RUL input leak.** The RUL model takes the simulator's hidden `degradation` value as an input. RUL metrics are therefore not meaningful yet.
-- **Random-row splits.** The classifier and RUL predictor were evaluated with random row-level splits, so neighbouring ticks from one mission appear in both train and test. Scores are optimistic.
-- **Weak faults under-tested.** The classifier trains only on higher-severity samples, so early, low-severity faults are not well covered.
-- **Limited test conditions.** Detection tests use few seeds, one altitude and mostly one severity. Sensor dropout, heavier noise and wider ambient ranges are not covered yet.
+- **Simulator-only validation.** The twin is calibrated on simulator runs and all ML models are trained and validated in simulation against the same simulator. No real engine data has been integrated yet.
+- **CSV mission imbalance for 2 fault classes.** `aerotwin_dataset.csv` contains 25 faulty missions sampled randomly across 8 fault types, so `injector_abnormality` and `lubrication_degradation` appear in only 1 mission each in that CSV (giving 0.00 in `GroupKFold` on the CSV alone, though multi-mission unseen stress tests cover all 8 classes).
+- **Low-severity and sensor-dropout limits.** Per-tick classification accuracy at severity 0.2 is 58.1% (rising to 83.5% at 0.3 and 95.8% at 0.5). Sensor dropout / missing-channel resilience is not yet covered in automated tests (only RPM input corruption is tested).
+- **Short-mission RUL validity.** The v2.2 RUL model is trained on multi-hundred-hour engine lifespans and requires ≥ 5 h (`DEGRADED`) / ≥ 25 h (`VALID`) of operating history; in short live 1 Hz demo runs it maps raw ticks to `rul_prediction` with `INVALID`/`DEGRADED` validity until sufficient history accumulates.
 - **Demo-grade backend.** CORS is open (`allow_origins=["*"]`) and there is no authentication.
 
 ---
@@ -243,17 +245,22 @@ aero_twinengine/
 │   │   ├── digital_twin.py            # twin, estimator, validator, corroborator
 │   │   ├── anomaly_detector.py
 │   │   ├── fault_classifier.py
+│   │   ├── evaluate_classifier.py     # GroupKFold CV + stress suite
 │   │   ├── rul_predictor.py
 │   │   ├── explainability.py
 │   │   ├── health_index.py
 │   │   ├── mission_report.py
 │   │   ├── telemetry_source.py
 │   │   └── artifacts/                 # .joblib models + twin_params/thresholds.json
-│   ├── data/generate_dataset.py       # dataset CSV is generated, not stored in git
+│   ├── data/
+│   │   ├── generate_dataset.py        # dataset CSV is generated, not stored in git
+│   │   └── processed/                 # classifier_evaluation.json / .md
 │   └── requirements.txt
 ├── backend/main.py                    # FastAPI application
 ├── frontend/index.html                # single-page dashboard
-├── tests/test_digital_twin.py         # 13 pytest tests
+├── tests/
+│   ├── test_digital_twin.py           # 13 pytest twin acceptance tests
+│   └── test_rul_predictor.py          # 10 pytest leak-free RUL tests
 ├── CHANGELOG.md
 └── README.md
 ```

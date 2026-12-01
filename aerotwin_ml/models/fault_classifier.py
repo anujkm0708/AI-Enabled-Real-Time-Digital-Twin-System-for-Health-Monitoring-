@@ -11,7 +11,6 @@ misfire_condition, or none (healthy).
 import joblib
 import pandas as pd
 from sklearn.ensemble import RandomForestClassifier
-from sklearn.model_selection import train_test_split
 from sklearn.metrics import classification_report
 
 FEATURE_COLS = ["resid_cht_c", "resid_egt_c", "resid_oil_temp_c", "resid_oil_press_bar",
@@ -55,23 +54,38 @@ class FaultClassifier:
         return obj
 
 
+MIN_TRAIN_SEVERITY = 0.15
+
+
 if __name__ == "__main__":
     import os
+    from sklearn.model_selection import GroupKFold
+    from sklearn.metrics import f1_score
+
     os.makedirs("models/artifacts", exist_ok=True)
     df = pd.read_csv("data/aerotwin_dataset.csv")
 
-    # only train on samples where a fault is either fully active or absent
-    # (skip the ramp-in ambiguity zone for cleaner training labels)
-    df_clean = df[(df["fault_active"] == "none") | (df.get("fault_severity", 0) > 0.6)]
+    # Include low-severity fault samples (>= 0.15) so early/weak faults are learned;
+    # exclude only the earliest ramp-in ticks (< 0.15, first ~3 s of the 20 s ramp)
+    # where perturbations are still within normal ~1-2 sigma sensor noise.
+    df_clean = df[(df["fault_active"] == "none") | (df.get("fault_severity", 0) >= MIN_TRAIN_SEVERITY)]
 
-    train_df, test_df = train_test_split(df_clean, test_size=0.2, random_state=42,
-                                          stratify=df_clean[LABEL_COL])
+    # Mission-grouped 5-fold CV (never random row splits)
+    gkf = GroupKFold(n_splits=5)
+    cv_true, cv_pred = [], []
+    for tr_idx, te_idx in gkf.split(df_clean, df_clean[LABEL_COL], groups=df_clean["mission_id"]):
+        fold_clf = FaultClassifier().fit(df_clean.iloc[tr_idx])
+        cv_true.extend(df_clean.iloc[te_idx][LABEL_COL])
+        cv_pred.extend(fold_clf.predict(df_clean.iloc[te_idx]))
 
-    clf = FaultClassifier().fit(train_df)
+    labels = sorted(df_clean[LABEL_COL].unique())
+    macro_f1 = f1_score(cv_true, cv_pred, labels=labels, average="macro", zero_division=0)
+    print(f"GroupKFold(5) Macro F1 (min_sev={MIN_TRAIN_SEVERITY}): {macro_f1:.4f}")
+    print(classification_report(cv_true, cv_pred, labels=labels, zero_division=0))
+
+    # Fit final production artifact on all filtered missions so every class is represented
+    clf = FaultClassifier().fit(df_clean)
     clf.save()
-
-    preds = clf.predict(test_df)
-    print(classification_report(test_df[LABEL_COL], preds))
     print("\nFeature importances:")
     for feat, imp in sorted(clf.feature_importances().items(), key=lambda x: -x[1]):
         print(f"  {feat:25s} {imp:.3f}")

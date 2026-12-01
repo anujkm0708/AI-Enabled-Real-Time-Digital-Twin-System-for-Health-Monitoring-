@@ -1,5 +1,44 @@
 # CHANGELOG
 
+## v2.3 — Mission-Grouped Classifier Validation & Low-Severity Retraining (2026-12-02)
+
+### Summary
+Replaced the optimistic random-row fault classifier evaluation (`F1 = 1.00`) with strict mission-grouped
+cross-validation (`GroupKFold` on `mission_id`) and an unseen-mission multi-severity / multi-altitude /
+heavier-noise evaluation suite (`aerotwin_ml/models/evaluate_classifier.py`). Lowered the classifier
+training severity cutoff from `> 0.6` to `>= 0.15` (excluding only the earliest ~3 s ramp-in ticks where
+perturbations lie within normal sensor noise) and retrained `fault_classifier.joblib`.
+
+### Before / After Metrics
+
+| Evaluation | Before (`fault_severity > 0.6`) | After (`fault_severity >= 0.15`) |
+|---|---|---|
+| **Test suite (`pytest tests -q`)** | Unconfirmed | **23 / 23 passed** (13 twin + 10 RUL) |
+| **Reported split method** | Random row split (`F1 = 1.00`, optimistic) | `GroupKFold(5)` on `mission_id` + unseen missions |
+| **`GroupKFold(5)` Macro F1 (all 9 classes, CSV)** | 0.2821 (only 3/9 classes split across folds) | **0.6967** (0.8957 across 7 multi-mission classes) |
+| **`GroupKFold(5)` Accuracy (CSV)** | 0.9267 | **0.9685** |
+| **Unseen-mission Stress Macro F1 (1.0× noise)** | 0.6501 | **0.8883** |
+| **Unseen-mission Stress Macro F1 (2.0× noise)** | 0.6727 | **0.8790** |
+| **Unseen accuracy @ severity 0.2** | 2.0% | **58.1%** |
+| **Unseen accuracy @ severity 0.3** | 12.3% | **83.5%** |
+| **Unseen accuracy @ severity 0.5** | 75.2% | **95.8%** |
+| **Unseen accuracy @ severity 0.7** | 98.9% | **96.3%** |
+| **Unseen accuracy @ severity 1.0** | 87.5% | **99.9%** |
+| **Full-mission healthy FPR (5 seeds × 3 altitudes)** | 0.0000% | **0.0492%** |
+
+> **Note:** In `aerotwin_dataset.csv` (50 missions), `injector_abnormality` and `lubrication_degradation`
+> occur in 1 mission each due to random fault sampling, so those two classes score 0.00 in `GroupKFold`
+> on that CSV alone. On the unseen multi-mission stress suite covering all 8 faults across 3 seeds × 3
+> altitudes × 3 ambient temperatures, their F1 scores are **0.9020** and **0.7338**.
+
+### Files Changed
+- `aerotwin_ml/models/fault_classifier.py` — lowered `MIN_TRAIN_SEVERITY` to `0.15`, replaced random row split with `GroupKFold(5)` reporting, retrained `fault_classifier.joblib`.
+- `aerotwin_ml/models/evaluate_classifier.py` — new script running `GroupKFold(5)` and unseen-mission stress evaluations (1.0× and 2.0× noise).
+- `aerotwin_ml/data/processed/classifier_evaluation.json` & `.md` — saved grouped-CV metrics, per-class precision/recall, and confusion matrices.
+- `README.md` — updated to reflect v2.2 RUL and v2.3 honest grouped-CV / stress metrics and limitations.
+
+---
+
 ## v2.2 — Leak-Free Engine RUL Pipeline & Conformal Quantiles (2026-10-01)
 
 ### Summary

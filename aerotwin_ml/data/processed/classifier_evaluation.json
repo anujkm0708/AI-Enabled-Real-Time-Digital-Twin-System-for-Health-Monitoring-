@@ -1,0 +1,1174 @@
+{
+  "grouped_cv_old_gt06": {
+    "min_severity": 0.6,
+    "n_rows": 70646,
+    "n_missions": 50,
+    "mission_counts_per_class": {
+      "combustion_instability": 2,
+      "cooling_degradation": 1,
+      "injector_abnormality": 1,
+      "lubrication_degradation": 1,
+      "misfire_condition": 2,
+      "none": 50,
+      "oil_pressure_loss": 2,
+      "overheating_trend": 5,
+      "sensor_drift": 1
+    },
+    "labels": [
+      "combustion_instability",
+      "cooling_degradation",
+      "injector_abnormality",
+      "lubrication_degradation",
+      "misfire_condition",
+      "none",
+      "oil_pressure_loss",
+      "overheating_trend",
+      "sensor_drift"
+    ],
+    "macro_f1": 0.2821,
+    "macro_f1_multi_mission_classes": 0.5078,
+    "multi_mission_classes": [
+      "combustion_instability",
+      "misfire_condition",
+      "none",
+      "oil_pressure_loss",
+      "overheating_trend"
+    ],
+    "accuracy": 0.9267,
+    "per_class": {
+      "combustion_instability": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 1412
+      },
+      "cooling_degradation": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 761
+      },
+      "injector_abnormality": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 735
+      },
+      "lubrication_degradation": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 797
+      },
+      "misfire_condition": {
+        "precision": 0.5227,
+        "recall": 0.991,
+        "f1": 0.6844,
+        "support": 1219
+      },
+      "none": {
+        "precision": 0.9792,
+        "recall": 1.0,
+        "f1": 0.9895,
+        "support": 61441
+      },
+      "oil_pressure_loss": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 1049
+      },
+      "overheating_trend": {
+        "precision": 0.784,
+        "recall": 0.9654,
+        "f1": 0.8653,
+        "support": 2918
+      },
+      "sensor_drift": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 314
+      }
+    },
+    "confusion_matrix": [
+      [
+        0,
+        0,
+        56,
+        0,
+        704,
+        652,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        761,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        399,
+        336,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        782,
+        15,
+        0
+      ],
+      [
+        11,
+        0,
+        0,
+        0,
+        1208,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        61441,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        1049,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        101,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2817,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        314,
+        0,
+        0,
+        0
+      ]
+    ]
+  },
+  "grouped_cv_new_ge015": {
+    "min_severity": 0.15,
+    "n_rows": 77376,
+    "n_missions": 50,
+    "mission_counts_per_class": {
+      "combustion_instability": 4,
+      "cooling_degradation": 2,
+      "injector_abnormality": 1,
+      "lubrication_degradation": 1,
+      "misfire_condition": 4,
+      "none": 50,
+      "oil_pressure_loss": 3,
+      "overheating_trend": 8,
+      "sensor_drift": 2
+    },
+    "labels": [
+      "combustion_instability",
+      "cooling_degradation",
+      "injector_abnormality",
+      "lubrication_degradation",
+      "misfire_condition",
+      "none",
+      "oil_pressure_loss",
+      "overheating_trend",
+      "sensor_drift"
+    ],
+    "macro_f1": 0.6967,
+    "macro_f1_multi_mission_classes": 0.8957,
+    "multi_mission_classes": [
+      "combustion_instability",
+      "cooling_degradation",
+      "misfire_condition",
+      "none",
+      "oil_pressure_loss",
+      "overheating_trend",
+      "sensor_drift"
+    ],
+    "accuracy": 0.9685,
+    "per_class": {
+      "combustion_instability": {
+        "precision": 0.8096,
+        "recall": 0.9606,
+        "f1": 0.8786,
+        "support": 2310
+      },
+      "cooling_degradation": {
+        "precision": 0.9969,
+        "recall": 0.5643,
+        "f1": 0.7206,
+        "support": 1696
+      },
+      "injector_abnormality": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 748
+      },
+      "lubrication_degradation": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 808
+      },
+      "misfire_condition": {
+        "precision": 0.884,
+        "recall": 0.9883,
+        "f1": 0.9332,
+        "support": 2737
+      },
+      "none": {
+        "precision": 0.9998,
+        "recall": 0.9997,
+        "f1": 0.9997,
+        "support": 61441
+      },
+      "oil_pressure_loss": {
+        "precision": 0.6746,
+        "recall": 0.9994,
+        "f1": 0.8055,
+        "support": 1676
+      },
+      "overheating_trend": {
+        "precision": 0.8736,
+        "recall": 0.9996,
+        "f1": 0.9324,
+        "support": 5104
+      },
+      "sensor_drift": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 856
+      }
+    },
+    "confusion_matrix": [
+      [
+        2219,
+        0,
+        0,
+        0,
+        86,
+        5,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        957,
+        0,
+        0,
+        0,
+        1,
+        0,
+        738,
+        0
+      ],
+      [
+        473,
+        0,
+        0,
+        0,
+        269,
+        6,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        808,
+        0,
+        0
+      ],
+      [
+        31,
+        0,
+        0,
+        0,
+        2705,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        18,
+        1,
+        0,
+        0,
+        0,
+        61422,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1675,
+        0,
+        0
+      ],
+      [
+        0,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        5102,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        856
+      ]
+    ]
+  },
+  "stress_old_1x": {
+    "labels": [
+      "combustion_instability",
+      "cooling_degradation",
+      "injector_abnormality",
+      "lubrication_degradation",
+      "misfire_condition",
+      "none",
+      "oil_pressure_loss",
+      "overheating_trend",
+      "sensor_drift"
+    ],
+    "macro_f1": 0.6501,
+    "accuracy": 0.6461,
+    "healthy_specificity": 1.0,
+    "by_severity": {
+      "0.2": {
+        "accuracy": 0.02,
+        "fault_macro_f1": 0.0264
+      },
+      "0.3": {
+        "accuracy": 0.1228,
+        "fault_macro_f1": 0.1325
+      },
+      "0.5": {
+        "accuracy": 0.7517,
+        "fault_macro_f1": 0.7054
+      },
+      "0.7": {
+        "accuracy": 0.9889,
+        "fault_macro_f1": 0.9889
+      },
+      "1.0": {
+        "accuracy": 0.875,
+        "fault_macro_f1": 0.8333
+      }
+    },
+    "per_class": {
+      "combustion_instability": {
+        "precision": 0.725,
+        "recall": 0.7662,
+        "f1": 0.745,
+        "support": 1125
+      },
+      "cooling_degradation": {
+        "precision": 0.5114,
+        "recall": 0.4,
+        "f1": 0.4489,
+        "support": 1125
+      },
+      "injector_abnormality": {
+        "precision": 1.0,
+        "recall": 0.5804,
+        "f1": 0.7345,
+        "support": 1125
+      },
+      "lubrication_degradation": {
+        "precision": 1.0,
+        "recall": 0.4364,
+        "f1": 0.6077,
+        "support": 1125
+      },
+      "misfire_condition": {
+        "precision": 1.0,
+        "recall": 0.6142,
+        "f1": 0.761,
+        "support": 1125
+      },
+      "none": {
+        "precision": 0.4618,
+        "recall": 1.0,
+        "f1": 0.6318,
+        "support": 2400
+      },
+      "oil_pressure_loss": {
+        "precision": 0.7271,
+        "recall": 0.5991,
+        "f1": 0.6569,
+        "support": 1125
+      },
+      "overheating_trend": {
+        "precision": 0.6729,
+        "recall": 0.4169,
+        "f1": 0.5148,
+        "support": 1125
+      },
+      "sensor_drift": {
+        "precision": 1.0,
+        "recall": 0.6,
+        "f1": 0.75,
+        "support": 1125
+      }
+    },
+    "confusion_matrix": [
+      [
+        862,
+        0,
+        0,
+        0,
+        0,
+        263,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        450,
+        0,
+        0,
+        0,
+        450,
+        0,
+        225,
+        0
+      ],
+      [
+        0,
+        0,
+        653,
+        0,
+        0,
+        472,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        491,
+        0,
+        379,
+        253,
+        2,
+        0
+      ],
+      [
+        327,
+        0,
+        0,
+        0,
+        691,
+        107,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        2400,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        450,
+        674,
+        1,
+        0
+      ],
+      [
+        0,
+        430,
+        0,
+        0,
+        0,
+        226,
+        0,
+        469,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        450,
+        0,
+        0,
+        675
+      ]
+    ]
+  },
+  "stress_old_2x": {
+    "labels": [
+      "combustion_instability",
+      "cooling_degradation",
+      "injector_abnormality",
+      "lubrication_degradation",
+      "misfire_condition",
+      "none",
+      "oil_pressure_loss",
+      "overheating_trend",
+      "sensor_drift"
+    ],
+    "macro_f1": 0.6727,
+    "accuracy": 0.6706,
+    "healthy_specificity": 1.0,
+    "by_severity": {
+      "0.2": {
+        "accuracy": 0.0567,
+        "fault_macro_f1": 0.0654
+      },
+      "0.3": {
+        "accuracy": 0.2028,
+        "fault_macro_f1": 0.2322
+      },
+      "0.5": {
+        "accuracy": 0.7911,
+        "fault_macro_f1": 0.7682
+      },
+      "0.7": {
+        "accuracy": 0.9867,
+        "fault_macro_f1": 0.9866
+      },
+      "1.0": {
+        "accuracy": 0.8767,
+        "fault_macro_f1": 0.8529
+      }
+    },
+    "per_class": {
+      "combustion_instability": {
+        "precision": 0.7114,
+        "recall": 0.8391,
+        "f1": 0.77,
+        "support": 1125
+      },
+      "cooling_degradation": {
+        "precision": 0.5976,
+        "recall": 0.4516,
+        "f1": 0.5144,
+        "support": 1125
+      },
+      "injector_abnormality": {
+        "precision": 0.9917,
+        "recall": 0.6391,
+        "f1": 0.7773,
+        "support": 1125
+      },
+      "lubrication_degradation": {
+        "precision": 0.9463,
+        "recall": 0.4542,
+        "f1": 0.6138,
+        "support": 1125
+      },
+      "misfire_condition": {
+        "precision": 0.9957,
+        "recall": 0.616,
+        "f1": 0.7611,
+        "support": 1125
+      },
+      "none": {
+        "precision": 0.4906,
+        "recall": 1.0,
+        "f1": 0.6583,
+        "support": 2400
+      },
+      "oil_pressure_loss": {
+        "precision": 0.686,
+        "recall": 0.5787,
+        "f1": 0.6278,
+        "support": 1125
+      },
+      "overheating_trend": {
+        "precision": 0.7292,
+        "recall": 0.4836,
+        "f1": 0.5815,
+        "support": 1125
+      },
+      "sensor_drift": {
+        "precision": 1.0,
+        "recall": 0.6,
+        "f1": 0.75,
+        "support": 1125
+      }
+    },
+    "confusion_matrix": [
+      [
+        944,
+        0,
+        2,
+        0,
+        3,
+        176,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        508,
+        0,
+        0,
+        0,
+        425,
+        0,
+        192,
+        0
+      ],
+      [
+        2,
+        0,
+        719,
+        0,
+        0,
+        404,
+        0,
+        0,
+        0
+      ],
+      [
+        7,
+        2,
+        1,
+        511,
+        0,
+        299,
+        298,
+        7,
+        0
+      ],
+      [
+        370,
+        0,
+        3,
+        0,
+        693,
+        59,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        2400,
+        0,
+        0,
+        0
+      ],
+      [
+        4,
+        0,
+        0,
+        29,
+        0,
+        438,
+        651,
+        3,
+        0
+      ],
+      [
+        0,
+        340,
+        0,
+        0,
+        0,
+        241,
+        0,
+        544,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        450,
+        0,
+        0,
+        675
+      ]
+    ]
+  },
+  "stress_new_1x": {
+    "labels": [
+      "combustion_instability",
+      "cooling_degradation",
+      "injector_abnormality",
+      "lubrication_degradation",
+      "misfire_condition",
+      "none",
+      "oil_pressure_loss",
+      "overheating_trend",
+      "sensor_drift"
+    ],
+    "macro_f1": 0.8883,
+    "accuracy": 0.8953,
+    "healthy_specificity": 1.0,
+    "by_severity": {
+      "0.2": {
+        "accuracy": 0.5811,
+        "fault_macro_f1": 0.5911
+      },
+      "0.3": {
+        "accuracy": 0.835,
+        "fault_macro_f1": 0.8244
+      },
+      "0.5": {
+        "accuracy": 0.9583,
+        "fault_macro_f1": 0.9572
+      },
+      "0.7": {
+        "accuracy": 0.9628,
+        "fault_macro_f1": 0.9619
+      },
+      "1.0": {
+        "accuracy": 0.9994,
+        "fault_macro_f1": 0.9994
+      }
+    },
+    "per_class": {
+      "combustion_instability": {
+        "precision": 0.7965,
+        "recall": 0.96,
+        "f1": 0.8706,
+        "support": 1125
+      },
+      "cooling_degradation": {
+        "precision": 0.9697,
+        "recall": 0.8542,
+        "f1": 0.9083,
+        "support": 1125
+      },
+      "injector_abnormality": {
+        "precision": 0.9989,
+        "recall": 0.8222,
+        "f1": 0.902,
+        "support": 1125
+      },
+      "lubrication_degradation": {
+        "precision": 1.0,
+        "recall": 0.5796,
+        "f1": 0.7338,
+        "support": 1125
+      },
+      "misfire_condition": {
+        "precision": 0.9965,
+        "recall": 0.7582,
+        "f1": 0.8612,
+        "support": 1125
+      },
+      "none": {
+        "precision": 0.8611,
+        "recall": 1.0,
+        "f1": 0.9254,
+        "support": 2400
+      },
+      "oil_pressure_loss": {
+        "precision": 0.7196,
+        "recall": 0.9991,
+        "f1": 0.8366,
+        "support": 1125
+      },
+      "overheating_trend": {
+        "precision": 0.9485,
+        "recall": 0.9653,
+        "f1": 0.9568,
+        "support": 1125
+      },
+      "sensor_drift": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 1125
+      }
+    },
+    "confusion_matrix": [
+      [
+        1080,
+        0,
+        1,
+        0,
+        3,
+        41,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        961,
+        0,
+        0,
+        0,
+        105,
+        0,
+        59,
+        0
+      ],
+      [
+        4,
+        0,
+        925,
+        0,
+        0,
+        196,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        652,
+        0,
+        35,
+        438,
+        0,
+        0
+      ],
+      [
+        272,
+        0,
+        0,
+        0,
+        853,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        2400,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1124,
+        0,
+        0
+      ],
+      [
+        0,
+        30,
+        0,
+        0,
+        0,
+        9,
+        0,
+        1086,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1125
+      ]
+    ]
+  },
+  "stress_new_2x": {
+    "labels": [
+      "combustion_instability",
+      "cooling_degradation",
+      "injector_abnormality",
+      "lubrication_degradation",
+      "misfire_condition",
+      "none",
+      "oil_pressure_loss",
+      "overheating_trend",
+      "sensor_drift"
+    ],
+    "macro_f1": 0.879,
+    "accuracy": 0.8878,
+    "healthy_specificity": 1.0,
+    "by_severity": {
+      "0.2": {
+        "accuracy": 0.5967,
+        "fault_macro_f1": 0.6153
+      },
+      "0.3": {
+        "accuracy": 0.7972,
+        "fault_macro_f1": 0.7863
+      },
+      "0.5": {
+        "accuracy": 0.9411,
+        "fault_macro_f1": 0.9392
+      },
+      "0.7": {
+        "accuracy": 0.9711,
+        "fault_macro_f1": 0.9708
+      },
+      "1.0": {
+        "accuracy": 0.9833,
+        "fault_macro_f1": 0.9833
+      }
+    },
+    "per_class": {
+      "combustion_instability": {
+        "precision": 0.7864,
+        "recall": 0.9591,
+        "f1": 0.8642,
+        "support": 1125
+      },
+      "cooling_degradation": {
+        "precision": 0.9599,
+        "recall": 0.7867,
+        "f1": 0.8647,
+        "support": 1125
+      },
+      "injector_abnormality": {
+        "precision": 0.9969,
+        "recall": 0.8569,
+        "f1": 0.9216,
+        "support": 1125
+      },
+      "lubrication_degradation": {
+        "precision": 0.9649,
+        "recall": 0.5867,
+        "f1": 0.7297,
+        "support": 1125
+      },
+      "misfire_condition": {
+        "precision": 0.9702,
+        "recall": 0.752,
+        "f1": 0.8473,
+        "support": 1125
+      },
+      "none": {
+        "precision": 0.8699,
+        "recall": 1.0,
+        "f1": 0.9304,
+        "support": 2400
+      },
+      "oil_pressure_loss": {
+        "precision": 0.7213,
+        "recall": 0.9707,
+        "f1": 0.8276,
+        "support": 1125
+      },
+      "overheating_trend": {
+        "precision": 0.92,
+        "recall": 0.9511,
+        "f1": 0.9353,
+        "support": 1125
+      },
+      "sensor_drift": {
+        "precision": 0.9808,
+        "recall": 1.0,
+        "f1": 0.9903,
+        "support": 1125
+      }
+    },
+    "confusion_matrix": [
+      [
+        1079,
+        0,
+        1,
+        0,
+        20,
+        25,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        885,
+        0,
+        0,
+        0,
+        133,
+        0,
+        93,
+        14
+      ],
+      [
+        15,
+        0,
+        964,
+        0,
+        4,
+        142,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        1,
+        1,
+        660,
+        2,
+        36,
+        422,
+        0,
+        0
+      ],
+      [
+        275,
+        0,
+        1,
+        0,
+        846,
+        3,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        2400,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        24,
+        0,
+        9,
+        1092,
+        0,
+        0
+      ],
+      [
+        0,
+        36,
+        0,
+        0,
+        0,
+        11,
+        0,
+        1070,
+        8
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1125
+      ]
+    ]
+  },
+  "healthy_full_mission_fpr_old": 0.0,
+  "healthy_full_mission_fpr_new": 0.000492
+}
