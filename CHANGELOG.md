@@ -1,5 +1,16 @@
 # CHANGELOG
 
+## External Vibration Trend Validation (B1–B4, 2026-12-02)
+
+### Summary
+Added separated external dataset scaffolding (`external/`, `dataset_metadata/`, `external_loaders/`, `validation/`) and compared the AeroTwin simulator's vibration-vs-RPM trend against a published real-engine bearing dataset (Riaz et al., 2025, *Data in Brief* 58:111214, DOI `10.1016/j.dib.2024.111214`, Mendeley `10.17632/3fcrrdjjvk.5`, License: `CC BY 4.0`).
+
+- **Scope & honesty:** Validated in simulation, with vibration behaviour compared against a published real-engine dataset (internal combustion engine, journal bearings, 1000 to 2000 RPM). The comparison covers vibration trends only. No other sensor channel and none of the 8 AeroTwin fault types has been validated against real data. The models are not trained on real engine data.
+- **Loader (`B3`):** Parsed 547 `.rtf`/`.docx` VibrationVIEW reports (`0` failures), deduplicated 35 duplicate pairs (including 30 cross-labelled `2022May21–22` Healthy files in `Additional Datasets/30% Humidity/Faulty Bearings`) down to `512` unique recording-level `G RMS` rows (`real_vibration_rms.csv`), keeping all `39` `Ch3 > 3.0 G RMS` recordings flagged.
+- **Comparison (`B4`, Verdict: `partial`, Recalibration: not recommended):** Real healthy `Ch3` increases by `+26.5%` (`+22.9%` without `> 3 g` outliers) from `1000` to `2000 RPM` (`Ch1`: `+22.7%`, `Ch2`: `+23.2%`), matching in direction and relative slope with the simulator (`+28.7%` per `+1000 RPM` above its `2200 RPM` idle floor; `0 RPM` overlap). Real `Faulty/Healthy` broadband `Ch3` median ratio is inconsistent across RPM (`1.233×` @ `1000`, `1.010×` @ `1500`, `0.915×` @ `2000 RPM`). Simulator vibration parameters were left unchanged.
+
+---
+
 ## v2.3 — Mission-Grouped Classifier Validation & Low-Severity Retraining (2026-12-02)
 
 ### Summary
