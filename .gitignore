@@ -13,3 +13,10 @@ aerotwin_ml/data/external/*
 !aerotwin_ml/data/external/vibration_dataset/
 aerotwin_ml/data/external/vibration_dataset/*
 !aerotwin_ml/data/external/vibration_dataset/.gitkeep
+
+.DS_Store
+__pycache__/
+.pytest_cache/
+*.zip
+backend/flight_data.db
+aerotwin_ml/data/external/
