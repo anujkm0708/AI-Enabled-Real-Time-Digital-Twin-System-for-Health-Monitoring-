@@ -1,0 +1,21 @@
+{
+  "dataset_id": "vibration_dataset",
+  "name": "Vibration Dataset of Main Journal Bearings in Internal Combustion Engines",
+  "data_category": "real_measurement",
+  "category_code": 1,
+  "category_label": "real_physical_measurements",
+  "path": "aerotwin_ml/data/external/vibration_dataset/",
+  "source_url": "TBD (inspect after dataset files are placed)",
+  "license": "TBD (verify from placed dataset documentation)",
+  "engine_type": "Internal combustion engine (main journal bearings — healthy vs. faulty)",
+  "sampling_rate_hz": null,
+  "columns": [],
+  "conditions": "TBD (speeds, temperature, humidity — to be inspected before writing loader)",
+  "labels": "TBD (healthy vs. faulty bearing states — to be inspected before writing loader)",
+  "status": "awaiting_user_files",
+  "notes": [
+    "Covers bearing faults only; cannot validate the 8 AeroTwin UAV engine fault classes.",
+    "Do not fabricate missing sensor columns (e.g., CHT, EGT, oil pressure).",
+    "Inspect raw files and update this metadata file BEFORE writing the 1 Hz RMS loader (B2 -> B3)."
+  ]
+}
