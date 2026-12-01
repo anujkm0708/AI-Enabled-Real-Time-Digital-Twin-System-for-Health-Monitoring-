@@ -1,21 +1,60 @@
 {
   "dataset_id": "vibration_dataset",
-  "name": "Vibration Dataset of Main Journal Bearings in Internal Combustion Engines",
-  "data_category": "real_measurement",
+  "name": "Vibration dataset of main journal bearings in internal combustion engines under diverse climatic and varying operating conditions",
+  "data_category": "real physical measurement",
   "category_code": 1,
   "category_label": "real_physical_measurements",
-  "path": "aerotwin_ml/data/external/vibration_dataset/",
-  "source_url": "TBD (inspect after dataset files are placed)",
-  "license": "TBD (verify from placed dataset documentation)",
-  "engine_type": "Internal combustion engine (main journal bearings — healthy vs. faulty)",
+  "path": "aerotwin_ml/data/external/vibration_dataset/Engine Journal Bearings Dataset/",
+  "source_url": "https://doi.org/10.17632/3fcrrdjjvk.5",
+  "paper_doi": "10.1016/j.dib.2024.111214",
+  "license": "CC BY 4.0",
+  "citation": "Riaz, M. N., Hamza, A., Jabbar, H., Abbas, M., & Tiwana, M. I. (2025). Vibration dataset of main journal bearings in internal combustion engines under diverse climatic and varying operating conditions. Data in Brief, 58, 111214. https://doi.org/10.1016/j.dib.2024.111214 (Mendeley Data: https://doi.org/10.17632/3fcrrdjjvk.5)",
+  "engine_type": "Internal combustion engine (main journal bearings — healthy vs. faulty), tested on VR9500 shaker/climatic chamber (MIL-STD-810G); NOT a Rotax UAV piston engine",
+  "file_formats": {
+    "rtf": 346,
+    "docx": 201,
+    "total_files": 547,
+    "note": "Files are VibrationVIEW summary reports (text measurements + embedded .wmf/.png plots), not raw time-series CSV/MAT arrays."
+  },
   "sampling_rate_hz": null,
-  "columns": [],
-  "conditions": "TBD (speeds, temperature, humidity — to be inspected before writing loader)",
-  "labels": "TBD (healthy vs. faulty bearing states — to be inspected before writing loader)",
-  "status": "awaiting_user_files",
+  "frequency_band_hz": "10-500 Hz (InBand ASD breakpoint table; Overall uses full VR9500 passband; raw time-series fs not stored in report files)",
+  "units": "G RMS (all 2,188 channel measurements across 547 files)",
+  "columns": [
+    "Ch1_overall_g_rms",
+    "Ch1_inband_g_rms",
+    "Ch2_overall_g_rms",
+    "Ch2_inband_g_rms",
+    "Ch3_overall_g_rms",
+    "Ch3_inband_g_rms",
+    "Ch4_overall_g_rms",
+    "Ch4_inband_g_rms",
+    "demand_g_rms",
+    "control_g_rms",
+    "running_duration_s"
+  ],
+  "conditions_grid": {
+    "healthy_and_faulty_main": {
+      "rpm": [1000, 1500, 2000],
+      "humidity_pct": [0, 50, 100],
+      "temperature_c": [-10, 0, 15, 30, 45],
+      "healthy_files": 179,
+      "faulty_files": 225
+    },
+    "additional_datasets": {
+      "30_pct_humidity_temp_sweep_c": [-20, -15, -10, -5, 0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50],
+      "55_c_humidity_sweep_pct": [0, 30, 60, 100],
+      "total_files": 143
+    }
+  },
+  "labels": {
+    "source": "folder path (Healthy Bearings Dataset vs Faulty Bearings Dataset, and Additional Datasets/.../Healthy Bearings vs Faulty Bearings)",
+    "classes": ["healthy", "faulty"],
+    "fault_subtypes_or_severities": "none documented in files or folders (binary healthy/faulty only)"
+  },
+  "status": "inspected_awaiting_user_confirmation_B2",
   "notes": [
-    "Covers bearing faults only; cannot validate the 8 AeroTwin UAV engine fault classes.",
-    "Do not fabricate missing sensor columns (e.g., CHT, EGT, oil pressure).",
-    "Inspect raw files and update this metadata file BEFORE writing the 1 Hz RMS loader (B2 -> B3)."
+    "All 547 files parse cleanly and contain Channel Measurements (Ch1-Ch4 Overall & InBand G RMS).",
+    "Covers bearing faults only (1000-2000 RPM); cannot validate the 8 AeroTwin UAV engine fault classes.",
+    "Do not fabricate missing sensor columns or raw time-series samples."
   ]
 }

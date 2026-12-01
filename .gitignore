@@ -9,3 +9,7 @@ __MACOSX/
 venv/
 .venv/
 aerotwin_ml/data/aerotwin_dataset.csv
+aerotwin_ml/data/external/*
+!aerotwin_ml/data/external/vibration_dataset/
+aerotwin_ml/data/external/vibration_dataset/*
+!aerotwin_ml/data/external/vibration_dataset/.gitkeep
