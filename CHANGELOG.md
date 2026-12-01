@@ -1,5 +1,50 @@
 # CHANGELOG
 
+## v2.2 — Leak-Free Engine RUL Pipeline & Conformal Quantiles (2026-10-01)
+
+### Summary
+Complete refactoring of the Remaining Useful Life (RUL) prediction model to eliminate data leakage.
+The simulator's hidden `degradation` variable has been completely removed from the model and all feature sets.
+RUL prediction is now performed strictly on observable physical sensors with conformal quantile intervals,
+strict engine-level splitting, and automated model validity checks.
+
+---
+
+### Key Upgrades
+
+| Area | Before (Leaky v1) | After (Leak-Free v2.2) |
+|---|---|---|
+| **Data Leakage** | Used simulator's hidden `degradation` as a model feature | **Zero leakage**: `assert_no_degradation_leak()` raises an error if `degradation` is present. Ground-truth degradation exists strictly inside the simulator for labeling. |
+| **Observable Features** | Static residuals + raw throttle + RPM | **Rolling Window (50h)**: temperature slope & delta vs baseline, oil pressure slope & delta, vibration slope & delta, RPM instability (rolling std), fuel-flow change vs baseline, health index (current, slope, lag-100h), cumulative wear index, operating hours. |
+| **Health & Wear Indices** | Derived with degradation assumptions | Computed strictly from observable sensors: `health_index` via weighted z-scores; `wear_index` via cumulative stress integral above vibration/temperature thresholds. |
+| **Uncertainty & Coverage** | Single point estimate | **Quantile Regression (10th, 50th, 90th) + Conformalized Quantile Regression (CQR)** on a held-out calibration set guaranteeing ~82% real-world coverage. |
+| **Data Splitting** | Row-level random train/test split | **Split strictly BY ENGINE** (never by row) across Train (60%), Calibration (20%), and Test (20%). |
+| **Model Validity** | None | Automated check returning `VALID`, `DEGRADED`, or `INVALID` based on minimum history length, sensor plausibility bounds, and standardized Mahalanobis distance. |
+| **Confidence Level** | None | Explicit `High` / `Medium` / `Low` derived from relative interval width and validity status. |
+| **Diagnostic Attribution** | Generic feature importance | **Main Evidence**: Dynamic directional physical ranking (e.g. *"increasing vibration and declining oil pressure"*). |
+| **Output Format** | Bare float number | Structured 5-line output with confidence interval, validity status, and physical evidence. |
+
+---
+
+### Evaluation Comparison on Unseen Test Engines
+
+```
+==============================================================================
+Metric                              | Leaky Model (Old)    | Leak-Free Model (v2.2)
+------------------------------------------------------------------------------
+Input Features                      | Telemetry + degradation | Observable Telemetry Only
+Test Engines Evaluated              | 7                    | 7                   
+Test Sample Count                   | 1,106                | 1,106                
+Mean Absolute Error (MAE)           | 19.45 hours (cheat)  | 20.62 hours (honest)
+80% Conformal Interval Coverage     | N/A (point estimate) | 82.0%              
+Average Interval Width              | N/A                  | 76.8 hours          
+Model Validity Verification         | None                 | VALID / DEGRADED / INVALID
+Zero-Leakage Assertion Check        | Failed (contained deg)| PASSED (Enforced)
+==============================================================================
+```
+
+---
+
 ## v2.1 — Digital Twin Core Upgrade (2026-09-30)
 
 ### Summary

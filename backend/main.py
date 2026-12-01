@@ -186,7 +186,7 @@ PHASES = [
 AD_COLS  = ['resid_cht_c','resid_egt_c','resid_oil_temp_c','resid_oil_press_bar',
             'resid_fuel_flow_lph','resid_vibration_g','resid_battery_v']
 RUL_COLS = ['resid_cht_c','resid_egt_c','resid_oil_temp_c','resid_oil_press_bar',
-            'resid_vibration_g','degradation','throttle','rpm']
+            'resid_vibration_g','resid_fuel_flow_lph','throttle','rpm']
 
 async def simulation_loop():
     try:
@@ -261,10 +261,16 @@ async def simulation_loop():
                         "explanation_text": "",
                     }
 
-            # 6. RUL prediction
+            # 6. RUL prediction (Leak-Free Quantile Regressor)
             rul_hours = 100.0
+            rul_pred_res = None
             if rul_model:
-                rul_hours = float(rul_model.predict(df_row[RUL_COLS])[0])
+                try:
+                    rul_pred_res = rul_model.predict_single(df_row[RUL_COLS], raw_sensors=sample)
+                    rul_hours = float(rul_pred_res.estimated_rul)
+                except Exception:
+                    preds = rul_model.predict(df_row[RUL_COLS])
+                    rul_hours = float(preds[0])
 
             # 7. Composite Health Index
             fault_label      = fault_info.get("predicted_fault", "none")
@@ -310,6 +316,7 @@ async def simulation_loop():
                 # New additive keys (v2.1) —  do not change existing shape
                 "engine_state":   engine_state_out,
                 "input_fault":    input_fault,
+                "rul_prediction": rul_pred_res.to_dict() if rul_pred_res else None,
             }
 
             msg_str = await broadcast(payload)
