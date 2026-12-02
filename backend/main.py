@@ -1,5 +1,5 @@
 """
-AeroTwin Backend — FastAPI (v2.1)
+AeroTwin Backend — FastAPI (v2.3)
 Changes v2:
   - SimulatedTelemetrySource replaces direct EngineSimulator usage
   - health_index.py wired into every tick
@@ -42,7 +42,7 @@ from models.explainability import FaultExplainer
 from models.health_index import compute_health_indices
 from models.mission_report import export_pdf, export_csv
 
-app = FastAPI(title="AeroTwin Backend v2.1")
+app = FastAPI(title="AeroTwin Backend v2.3", version="2.3.0")
 
 app.add_middleware(
     CORSMiddleware,
