@@ -11,6 +11,21 @@ Added separated external dataset scaffolding (`external/`, `dataset_metadata/`, 
 
 ---
 
+## v2.3 update: Balanced training dataset and retraining (2026-12-02)
+
+All results below are on simulated data (same simulator for training and testing).
+
+- `aerotwin_ml/data/generate_dataset.py` now produces `105` missions (`25` healthy + `10` per fault type across all `8` faults), `162,750` rows, with varied severity (`0.2` to `1.0`), seeds, altitudes (`0` to `20,000 ft`), and ambient temperatures (`-5` to `40 °C`); CSV path (`data/aerotwin_dataset.csv`) and the `24` columns are unchanged.
+- Thresholds recalibrated (`calibrate_thresholds()`), then anomaly detector, fault classifier, and RUL model retrained.
+- Grouped-CV macro F1 (`9` classes, `severity >= 0.15`): `0.697` to `0.942`, per-class F1 `0.875` to `1.000`.
+- Unseen-mission stress macro F1: `0.979` (`1.0×` noise), `0.930` (`2.0×` noise).
+- Anomaly detector: healthy flag rate `0.020`, faulty flag rate `0.555`.
+- RUL: unseen-engine MAE `22.2` hours, `80%` conformal coverage `82.0%`.
+- Vibration dataset label check: `30` healthy-test files duplicated into the Faulty folder were resolved as `healthy`, `0` other suspected mislabels, B4 ratios unchanged (`1.23 / 1.01 / 0.92`).
+- `26` tests pass (`pytest`).
+
+---
+
 ## v2.3 — Mission-Grouped Classifier Validation & Low-Severity Retraining (2026-12-02)
 
 ### Summary
