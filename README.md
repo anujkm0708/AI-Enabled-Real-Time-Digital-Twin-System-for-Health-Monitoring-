@@ -2,7 +2,7 @@
 
 Real-time health monitoring, fault detection, and remaining-life estimation for **aero piston engines (Rotax-class, turbocharged 4-stroke)** used in MALE UAVs. The system is fully software-simulated and demonstrates the pipeline from sensor to cockpit decision.
 
-> **Status:** v2.3 — calibrated, stateful digital twin (v2.1), leak-free conformal RUL pipeline (v2.2), and mission-grouped classifier validation with low-severity retraining (v2.3). Validated in simulation, with vibration trend versus RPM compared against a published real-engine dataset (recording-level RMS, journal bearings, 1000 to 2000 RPM); see [CHANGELOG.md](CHANGELOG.md), [External Data Validation](#external-data-validation), and [Known Limitations](#known-limitations).
+> **Status:** v2.3 — calibrated, stateful digital twin (v2.1), leak-free conformal RUL pipeline (v2.2), and balanced mission-grouped classifier validation with low-severity retraining (v2.3). All models are trained on simulated data only; external comparison against a published real-engine dataset shows a directionally consistent vibration-vs-RPM trend (recording-level RMS, journal bearings, 1000–2000 RPM, zero RPM overlap with the simulator's 2200–5800 RPM); see [CHANGELOG.md](CHANGELOG.md), [External Data Validation](#external-data-validation), and [Known Limitations](#known-limitations).
 
 ---
 
@@ -21,7 +21,7 @@ PYTHONPATH=. python3 models/fault_classifier.py
 PYTHONPATH=. python3 models/rul_predictor.py
 cd ..
 
-# 3. Run the test suite (23 tests: 13 twin + 10 RUL)
+# 3. Run the test suite (26 tests: 13 twin + 10 RUL + 3 external loader)
 PYTHONPATH=aerotwin_ml:. python3 -m pytest tests -q
 
 # 4. Start the backend
@@ -88,7 +88,7 @@ Notes:
 | Telemetry Source | `aerotwin_ml/models/telemetry_source.py` | Abstraction for simulator / CAN / ECU input |
 | Backend API | `backend/main.py` | FastAPI: sim loop, WebSocket, REST, SQLite |
 | Dashboard | `frontend/index.html` | Single-file vanilla JS + Chart.js SPA |
-| Tests | `tests/test_digital_twin.py`, `tests/test_rul_predictor.py` | 23 pytest acceptance tests (13 twin + 10 RUL) |
+| Tests | `tests/test_digital_twin.py`, `tests/test_rul_predictor.py`, `tests/test_vibration_loader.py` | 26 pytest acceptance & unit tests (13 twin + 10 RUL + 3 vibration loader) |
 
 ---
 
@@ -125,16 +125,16 @@ The ML models are genuinely trained (`.joblib` artifacts), SHAP runs a real `Tre
 
 | Check | Result |
 |---|---|
-| Test suite (`tests/`) | 23 / 23 pytest tests pass (13 digital twin + 10 RUL) |
+| Test suite (`tests/`) | 26 / 26 pytest tests pass (13 digital twin + 10 RUL + 3 vibration loader) |
 | Fault detection latency, severity 0.7, cruise, all 8 fault types | 5–10 s (<= 30 s asserted in `test_3_fault_detection`) |
 | Healthy cruise, corroborator false flags after 60 s warm-up | 0 (< 1% asserted in `test_1_false_alarm_rate`) |
 | Input fault (RPM +800) | detected within 3 ticks (`test_5_corrupt_rpm_input_fault`) |
 | `wear_index` vs simulator degradation over 20,000 s cruise | correlation >= 0.9 (`0.992` in `test_4_slow_wear_wear_index`) |
-| Fault Classifier `GroupKFold(5)` on `aerotwin_dataset.csv` (`severity >= 0.15`) | Macro F1 **0.697** across all 9 classes; **0.896** across the 7 multi-mission classes (up from **0.282** with old `> 0.6` filter) |
-| Fault Classifier unseen-mission stress suite (sev 0.2–1.0, 3 seeds × 3 altitudes × 3 ambients) | Macro F1 **0.888** at 1.0× noise (**0.879** at 2.0× noise); sev 0.2 acc **58.1%** (was 2.0%), sev 0.3 **83.5%** (was 12.3%), sev 0.5 **95.8%**; full-mission healthy FPR **0.049%** |
-| Leak-Free RUL (`v2.2`, 35 simulated engines, engine-level split 21/7/7) | MAE **20.62 h** on 7 unseen engines (1,106 samples); 80% conformal coverage **82.0%**; mean interval width **76.8 h** |
+| Fault Classifier `GroupKFold(5)` on `aerotwin_dataset.csv` (`severity >= 0.15`, 105 missions: 25 healthy + 10 per fault) | Macro F1 **0.942** across all 9 classes (per-class F1 **0.875–1.000**; vs **0.697** on earlier unbalanced 50-mission CSV) |
+| Fault Classifier unseen-mission stress suite (sev 0.2–1.0, 3 seeds × 3 altitudes × 3 ambients) | Macro F1 **0.979** at 1.0× noise (**0.930** at 2.0× noise); sev 0.2 acc **90.1%**, sev 0.3 **98.3%**, sev 0.5 **99.6%**; full-mission healthy FPR **0.394%** |
+| Leak-Free RUL (`v2.2`, 35 simulated engines, engine-level split 21/7/7) | MAE **22.20 h** on 7 unseen engines (1,106 samples); 80% conformal coverage **82.0%**; mean interval width **76.8 h** |
 
-Details of the grouped-CV confusion matrix and per-class precision/recall are saved in `aerotwin_ml/data/processed/classifier_evaluation.md`. In `aerotwin_dataset.csv`, `injector_abnormality` and `lubrication_degradation` appear in only 1 mission each due to uniform random fault sampling across 25 faulty missions, so those two classes score 0.00 in `GroupKFold` on that CSV alone; on the unseen multi-mission stress suite (all 8 fault types across 3 seeds × 3 altitudes), their F1 scores are **0.902** and **0.734**.
+Details of the grouped-CV confusion matrix and per-class precision/recall are saved in `aerotwin_ml/data/processed/classifier_evaluation.md`. All 9 classes have at least 10 missions in `aerotwin_dataset.csv` across severities `0.2–1.0`, varied seeds, altitudes (`0–20k ft`), and ambient temperatures (`-5..40 °C`).
 
 ---
 
@@ -206,23 +206,22 @@ Details of the grouped-CV confusion matrix and per-class precision/recall are sa
 
 ## External Data Validation
 
-Validated in simulation, with vibration behaviour compared against a published real-engine dataset (internal combustion engine, journal bearings, 1000 to 2000 RPM) — specifically, vibration trend versus RPM compared against a published real-engine dataset (recording-level RMS, journal bearings, 1000 to 2000 RPM).
+Validated in simulation, with vibration behaviour compared against a published real-engine dataset (internal combustion engine, journal bearings, `1000–2000 RPM`, recording-level RMS) showing a **directionally consistent vibration-vs-RPM trend**.
 
-- **Dataset:** *Vibration dataset of main journal bearings in internal combustion engines under diverse climatic and varying operating conditions* — 658 cc, 3-cylinder DOHC automotive IC engine (`512` unique deduplicated VibrationVIEW recordings from `547` `.rtf`/`.docx` reports; `0.5 G RMS` MIL-STD-810G shaker profile, `1000–2000 RPM`, `-20..55 °C`, `0..100%` humidity).
+- **Dataset:** *Vibration dataset of main journal bearings in internal combustion engines under diverse climatic and varying operating conditions* — 658 cc, 3-cylinder DOHC automotive IC engine (`512` unique deduplicated VibrationVIEW recordings from `547` `.rtf`/`.docx` reports; `0.5 g` (`0.5 G RMS`) MIL-STD-810G shaker setup, `1000–2000 RPM`, `-20..55 °C`, `0..100%` humidity).
 - **Citation & License:** Riaz, M. N., Hamza, A., Jabbar, H., Abbas, M., & Tiwana, M. I. (2025), *Data in Brief*, 58, 111214 (`https://doi.org/10.1016/j.dib.2024.111214`; Mendeley Data `https://doi.org/10.17632/3fcrrdjjvk.5`), License: **CC BY 4.0**.
 - **Summary of B4 trend comparison (`aerotwin_ml/data/processed/vibration_validation.md`, Verdict: `partial`):**
-  - Healthy vibration increases monotonically with RPM in the real data (`Ch3` bearing-housing median ratio `1.265×` at `2000 RPM` vs `1000 RPM`, or `1.229×` excluding `Ch3 > 3 g` outliers; `Ch1` `1.227×`; `Ch2` `1.232×`), aligning in direction and relative slope (`+22.7%` to `+26.5% / +1000 RPM`) with the simulator (`+28.7% / +1000 RPM` above its `2200 RPM` idle floor; no direct RPM overlap between `1000–2000 RPM` and `2200–5800 RPM`).
-  - Real `Faulty/Healthy` broadband `Ch3` median ratio is inconsistent across RPM (`1.233×` at `1000 RPM`, `1.010×` at `1500 RPM`, `0.915×` at `2000 RPM`), and real healthy `Ch3` shows modest positive correlation with temperature (`rho = 0.252`) and humidity (`rho = 0.136`), whereas simulator `vibration_g` has zero ambient temperature/humidity sensitivity.
+  - **Directionally consistent vibration-vs-RPM trend (zero RPM overlap):** Healthy vibration increases monotonically with RPM in the real data (`Ch3` bearing-housing median ratio `1.265×` at `2000 RPM` vs `1000 RPM`, or `1.229×` excluding `Ch3 > 3 g` outliers; `Ch1` `1.227×`; `Ch2` `1.232×`), aligning in direction and relative slope (`+22.7%` to `+26.5% / +1000 RPM`) with the simulator (`+28.7% / +1000 RPM` above its `2200 RPM` idle floor). There is **zero RPM overlap** between the real dataset (`1000–2000 RPM`) and the simulator (`2200–5800 RPM`).
+  - **Healthy vs. faulty did not separate (`1.23 / 1.01 / 0.92`) & missing temperature effect:** Real `Faulty / Healthy` broadband `Ch3` median ratios did not separate consistently across speeds (`1.23 / 1.01 / 0.92` at `1000 / 1500 / 2000 RPM`, i.e., `1.233× / 1.010× / 0.916×`). Real healthy `Ch3` also exhibits a temperature effect (`rho = 0.252`) and humidity correlation (`rho = 0.136`) that **the simulator lacks** (`vibration_g` has zero ambient temperature or humidity sensitivity).
   - Simulator parameters are left **unchanged** (no B5 recalibration).
-- **Strict scope:** The comparison covers vibration trends only. No other sensor channel and none of the 8 AeroTwin fault types has been validated against real data. The models are not trained on real engine data.
+- **Strict scope:** The comparison covers vibration trends only. No other sensor channel and none of the 8 AeroTwin fault types has been validated against real data. **The models are trained on simulated data only.**
 
 ---
 
 ## Known Limitations
 
-- **Simulator-only ML training & narrow real-data check.** Validated in simulation, with vibration behaviour compared against a published real-engine dataset (internal combustion engine, journal bearings, 1000 to 2000 RPM). The comparison covers vibration trends only. No other sensor channel and none of the 8 AeroTwin fault types has been validated against real data. The models are not trained on real engine data.
-- **CSV mission imbalance for 2 fault classes.** `aerotwin_dataset.csv` contains 25 faulty missions sampled randomly across 8 fault types, so `injector_abnormality` and `lubrication_degradation` appear in only 1 mission each in that CSV (giving 0.00 in `GroupKFold` on the CSV alone, though multi-mission unseen stress tests cover all 8 classes).
-- **Low-severity and sensor-dropout limits.** Per-tick classification accuracy at severity 0.2 is 58.1% (rising to 83.5% at 0.3 and 95.8% at 0.5). Sensor dropout / missing-channel resilience is not yet covered in automated tests (only RPM input corruption is tested).
+- **Models trained on simulated data only & narrow real-data check.** All ML models are trained on simulated data only. External comparison against a published real-engine dataset (658 cc automotive IC engine, journal bearings, `1000–2000 RPM`, `0.5 g` shaker setup) shows a directionally consistent vibration-vs-RPM trend, but with **zero RPM overlap** (`1000–2000 RPM` vs `2200–5800 RPM`), a real-data **temperature effect the simulator lacks**, and real-data **healthy vs. faulty did not separate (`1.23 / 1.01 / 0.92`)** across speeds. No other sensor channel and none of the 8 AeroTwin fault types has been validated against real data.
+- **Low-severity and sensor-dropout limits.** Per-tick classification accuracy on the unseen-mission stress suite at severity 0.2 is 90.1% at 1.0× noise (75.9% at 2.0× noise), rising to 98.3% at 0.3 and 99.6% at 0.5 (1.0× noise). Sensor dropout / missing-channel resilience is not yet covered in automated tests (only RPM input corruption is tested).
 - **Short-mission RUL validity.** The v2.2 RUL model is trained on multi-hundred-hour engine lifespans and requires ≥ 5 h (`DEGRADED`) / ≥ 25 h (`VALID`) of operating history; in short live 1 Hz demo runs it maps raw ticks to `rul_prediction` with `INVALID`/`DEGRADED` validity until sufficient history accumulates.
 - **Demo-grade backend.** CORS is open (`allow_origins=["*"]`) and there is no authentication.
 
