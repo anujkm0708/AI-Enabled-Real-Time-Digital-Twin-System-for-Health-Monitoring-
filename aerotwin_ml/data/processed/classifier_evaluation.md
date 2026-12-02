@@ -2,71 +2,71 @@
 
 ## 1. Mission-Grouped Cross-Validation (`GroupKFold(n_splits=5)` on `mission_id`)
 
-Note on `aerotwin_dataset.csv`: the dataset contains 50 missions (25 healthy, 25 faulty). Because faulty missions were sampled uniformly at random across 8 fault classes, `injector_abnormality` and `lubrication_degradation` appear in only 1 mission each in this CSV. Any strict mission-grouped split therefore has 0 training rows for a 1-mission class when that mission is held out.
+Evaluated on `aerotwin_dataset.csv` (105 missions total).
 
 ### Before: Old Severity Filter (`fault_severity > 0.6`)
-- Rows: `70646`, Missions: `50`
-- **Macro F1 (all 9 classes):** `0.2821`
-- **Macro F1 (7 multi-mission classes, >=2 missions):** `0.5078`
-- **Accuracy:** `0.9267`
+- Rows: `136790`, Missions: `105`
+- **Macro F1 (all 9 classes):** `0.9833`
+- **Macro F1 (9 multi-mission classes, >=2 missions):** `0.9833`
+- **Accuracy:** `0.9964`
 
 | Class | Missions | Precision | Recall | F1 | Support |
 |---|---:|---:|---:|---:|---:|
-| `combustion_instability` | 2 | 0.0000 | 0.0000 | 0.0000 | 1412 |
-| `cooling_degradation` | 1 | 0.0000 | 0.0000 | 0.0000 | 761 |
-| `injector_abnormality` | 1 | 0.0000 | 0.0000 | 0.0000 | 735 |
-| `lubrication_degradation` | 1 | 0.0000 | 0.0000 | 0.0000 | 797 |
-| `misfire_condition` | 2 | 0.5227 | 0.9910 | 0.6844 | 1219 |
-| `none` | 50 | 0.9792 | 1.0000 | 0.9895 | 61441 |
-| `oil_pressure_loss` | 2 | 0.0000 | 0.0000 | 0.0000 | 1049 |
-| `overheating_trend` | 5 | 0.7840 | 0.9654 | 0.8653 | 2918 |
-| `sensor_drift` | 1 | 0.0000 | 0.0000 | 0.0000 | 314 |
+| `combustion_instability` | 5 | 0.9993 | 1.0000 | 0.9997 | 2904 |
+| `cooling_degradation` | 5 | 1.0000 | 1.0000 | 1.0000 | 3363 |
+| `injector_abnormality` | 5 | 1.0000 | 1.0000 | 1.0000 | 2832 |
+| `lubrication_degradation` | 5 | 0.8569 | 1.0000 | 0.9230 | 2905 |
+| `misfire_condition` | 5 | 1.0000 | 0.9993 | 0.9997 | 3062 |
+| `none` | 105 | 1.0000 | 1.0000 | 1.0000 | 111805 |
+| `oil_pressure_loss` | 5 | 1.0000 | 0.8649 | 0.9276 | 3590 |
+| `overheating_trend` | 5 | 1.0000 | 1.0000 | 1.0000 | 2786 |
+| `sensor_drift` | 5 | 1.0000 | 1.0000 | 1.0000 | 3543 |
 
 Confusion Matrix:
 
 | true \\ pred | combustion_i | cooling_degr | injector_abn | lubrication_ | misfire_cond | none | oil_pressure | overheating_ | sensor_drift |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| combustion_instability | 0 | 0 | 56 | 0 | 704 | 652 | 0 | 0 | 0 |
-| cooling_degradation | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 761 | 0 |
-| injector_abnormality | 0 | 0 | 0 | 0 | 399 | 336 | 0 | 0 | 0 |
-| lubrication_degradation | 0 | 0 | 0 | 0 | 0 | 0 | 782 | 15 | 0 |
-| misfire_condition | 11 | 0 | 0 | 0 | 1208 | 0 | 0 | 0 | 0 |
-| none | 0 | 0 | 0 | 0 | 0 | 61441 | 0 | 0 | 0 |
-| oil_pressure_loss | 0 | 0 | 0 | 1049 | 0 | 0 | 0 | 0 | 0 |
-| overheating_trend | 0 | 101 | 0 | 0 | 0 | 0 | 0 | 2817 | 0 |
-| sensor_drift | 0 | 0 | 0 | 0 | 0 | 314 | 0 | 0 | 0 |
+| combustion_instability | 2904 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| cooling_degradation | 0 | 3363 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| injector_abnormality | 0 | 0 | 2832 | 0 | 0 | 0 | 0 | 0 | 0 |
+| lubrication_degradation | 0 | 0 | 0 | 2905 | 0 | 0 | 0 | 0 | 0 |
+| misfire_condition | 2 | 0 | 0 | 0 | 3060 | 0 | 0 | 0 | 0 |
+| none | 0 | 0 | 0 | 0 | 0 | 111805 | 0 | 0 | 0 |
+| oil_pressure_loss | 0 | 0 | 0 | 485 | 0 | 0 | 3105 | 0 | 0 |
+| overheating_trend | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2786 | 0 |
+| sensor_drift | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 3543 |
 
 ### After: Updated Severity Filter (`fault_severity >= 0.15`)
-- Rows: `77376`, Missions: `50`
-- **Macro F1 (all 9 classes):** `0.6967`
-- **Macro F1 (7 multi-mission classes, >=2 missions):** `0.8957`
-- **Accuracy:** `0.9685`
+- Rows: `162206`, Missions: `105`
+- **Macro F1 (all 9 classes):** `0.9419`
+- **Macro F1 (9 multi-mission classes, >=2 missions):** `0.9419`
+- **Accuracy:** `0.9766`
 
 | Class | Missions | Precision | Recall | F1 | Support |
 |---|---:|---:|---:|---:|---:|
-| `combustion_instability` | 4 | 0.8096 | 0.9606 | 0.8786 | 2310 |
-| `cooling_degradation` | 2 | 0.9969 | 0.5643 | 0.7206 | 1696 |
-| `injector_abnormality` | 1 | 0.0000 | 0.0000 | 0.0000 | 748 |
-| `lubrication_degradation` | 1 | 0.0000 | 0.0000 | 0.0000 | 808 |
-| `misfire_condition` | 4 | 0.8840 | 0.9883 | 0.9332 | 2737 |
-| `none` | 50 | 0.9998 | 0.9997 | 0.9997 | 61441 |
-| `oil_pressure_loss` | 3 | 0.6746 | 0.9994 | 0.8055 | 1676 |
-| `overheating_trend` | 8 | 0.8736 | 0.9996 | 0.9324 | 5104 |
-| `sensor_drift` | 2 | 1.0000 | 1.0000 | 1.0000 | 856 |
+| `combustion_instability` | 10 | 0.8602 | 0.9575 | 0.9063 | 6523 |
+| `cooling_degradation` | 10 | 0.9424 | 0.9572 | 0.9497 | 6978 |
+| `injector_abnormality` | 10 | 0.9962 | 0.9569 | 0.9762 | 6075 |
+| `lubrication_degradation` | 10 | 0.8666 | 0.9180 | 0.8916 | 6490 |
+| `misfire_condition` | 10 | 0.9773 | 0.8841 | 0.9284 | 6185 |
+| `none` | 105 | 0.9939 | 0.9974 | 0.9956 | 111805 |
+| `oil_pressure_loss` | 10 | 0.9107 | 0.8410 | 0.8745 | 6354 |
+| `overheating_trend` | 10 | 0.9827 | 0.9288 | 0.9550 | 5688 |
+| `sensor_drift` | 10 | 1.0000 | 1.0000 | 1.0000 | 6108 |
 
 Confusion Matrix:
 
 | true \\ pred | combustion_i | cooling_degr | injector_abn | lubrication_ | misfire_cond | none | oil_pressure | overheating_ | sensor_drift |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| combustion_instability | 2219 | 0 | 0 | 0 | 86 | 5 | 0 | 0 | 0 |
-| cooling_degradation | 0 | 957 | 0 | 0 | 0 | 1 | 0 | 738 | 0 |
-| injector_abnormality | 473 | 0 | 0 | 0 | 269 | 6 | 0 | 0 | 0 |
-| lubrication_degradation | 0 | 0 | 0 | 0 | 0 | 0 | 808 | 0 | 0 |
-| misfire_condition | 31 | 0 | 0 | 0 | 2705 | 1 | 0 | 0 | 0 |
-| none | 18 | 1 | 0 | 0 | 0 | 61422 | 0 | 0 | 0 |
-| oil_pressure_loss | 0 | 0 | 0 | 0 | 0 | 1 | 1675 | 0 | 0 |
-| overheating_trend | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 5102 | 0 |
-| sensor_drift | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 856 |
+| combustion_instability | 6246 | 0 | 2 | 0 | 127 | 148 | 0 | 0 | 0 |
+| cooling_degradation | 0 | 6679 | 0 | 0 | 0 | 206 | 0 | 93 | 0 |
+| injector_abnormality | 35 | 0 | 5813 | 0 | 0 | 227 | 0 | 0 | 0 |
+| lubrication_degradation | 0 | 0 | 0 | 5958 | 0 | 15 | 517 | 0 | 0 |
+| misfire_condition | 717 | 0 | 0 | 0 | 5468 | 0 | 0 | 0 | 0 |
+| none | 263 | 8 | 20 | 0 | 0 | 111512 | 2 | 0 | 0 |
+| oil_pressure_loss | 0 | 0 | 0 | 917 | 0 | 93 | 5344 | 0 | 0 |
+| overheating_trend | 0 | 400 | 0 | 0 | 0 | 0 | 5 | 5283 | 0 |
+| sensor_drift | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 6108 |
 
 ## 2. Unseen-Mission Stress Evaluation (Severities 0.2–1.0, Multi-Seed, Multi-Altitude, Heavier Noise)
 
@@ -74,37 +74,37 @@ Evaluated on fresh simulated missions (3 seeds x 3 altitudes [0, 10k, 20k ft] x 
 
 | Model | Noise | Macro F1 | Healthy Spec. | Sev 0.2 Acc | Sev 0.3 Acc | Sev 0.5 Acc | Sev 0.7 Acc | Sev 1.0 Acc |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| Before (`> 0.6`) | 1.0x | 0.6501 | 1.0000 | 0.020 | 0.123 | 0.752 | 0.989 | 0.875 |
-| Before (`> 0.6`) | 2.0x | 0.6727 | 1.0000 | 0.057 | 0.203 | 0.791 | 0.987 | 0.877 |
-| After (`>= 0.15`) | 1.0x | 0.8883 | 1.0000 | 0.581 | 0.835 | 0.958 | 0.963 | 0.999 |
-| After (`>= 0.15`) | 2.0x | 0.8790 | 1.0000 | 0.597 | 0.797 | 0.941 | 0.971 | 0.983 |
+| Before (`> 0.6`) | 1.0x | 0.7003 | 1.0000 | 0.023 | 0.176 | 0.836 | 1.000 | 1.000 |
+| Before (`> 0.6`) | 2.0x | 0.7256 | 1.0000 | 0.059 | 0.292 | 0.861 | 0.998 | 0.997 |
+| After (`>= 0.15`) | 1.0x | 0.9788 | 1.0000 | 0.901 | 0.983 | 0.996 | 0.999 | 0.999 |
+| After (`>= 0.15`) | 2.0x | 0.9299 | 0.9500 | 0.759 | 0.907 | 0.975 | 0.989 | 0.988 |
 
-- **Full-mission healthy false-positive rate** (5 seeds x 3 altitudes, post-60s warm-up, all flight phases): Before = `0.0000%`, After = `0.0492%`
+- **Full-mission healthy false-positive rate** (5 seeds x 3 altitudes, post-60s warm-up, all flight phases): Before = `0.0000%`, After = `0.3937%`
 
 ### Per-Class Unseen-Mission Breakdown (After, 1.0x Noise, All 5 Severities)
 
 | Class | Precision | Recall | F1 | Support |
 |---|---:|---:|---:|---:|
-| `combustion_instability` | 0.7965 | 0.9600 | 0.8706 | 1125 |
-| `cooling_degradation` | 0.9697 | 0.8542 | 0.9083 | 1125 |
-| `injector_abnormality` | 0.9989 | 0.8222 | 0.9020 | 1125 |
-| `lubrication_degradation` | 1.0000 | 0.5796 | 0.7338 | 1125 |
-| `misfire_condition` | 0.9965 | 0.7582 | 0.8612 | 1125 |
-| `none` | 0.8611 | 1.0000 | 0.9254 | 2400 |
-| `oil_pressure_loss` | 0.7196 | 0.9991 | 0.8366 | 1125 |
-| `overheating_trend` | 0.9485 | 0.9653 | 0.9568 | 1125 |
-| `sensor_drift` | 1.0000 | 1.0000 | 1.0000 | 1125 |
+| `combustion_instability` | 0.9264 | 0.9840 | 0.9543 | 1125 |
+| `cooling_degradation` | 0.9559 | 0.9831 | 0.9693 | 1125 |
+| `injector_abnormality` | 1.0000 | 0.9929 | 0.9964 | 1125 |
+| `lubrication_degradation` | 0.9954 | 0.9707 | 0.9829 | 1125 |
+| `misfire_condition` | 0.9876 | 0.9236 | 0.9545 | 1125 |
+| `none` | 0.9881 | 1.0000 | 0.9940 | 2400 |
+| `oil_pressure_loss` | 0.9765 | 0.9956 | 0.9859 | 1125 |
+| `overheating_trend` | 0.9972 | 0.9529 | 0.9745 | 1125 |
+| `sensor_drift` | 0.9947 | 1.0000 | 0.9973 | 1125 |
 
 Confusion Matrix (After, 1.0x Noise):
 
 | true \\ pred | combustion_i | cooling_degr | injector_abn | lubrication_ | misfire_cond | none | oil_pressure | overheating_ | sensor_drift |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| combustion_instability | 1080 | 0 | 1 | 0 | 3 | 41 | 0 | 0 | 0 |
-| cooling_degradation | 0 | 961 | 0 | 0 | 0 | 105 | 0 | 59 | 0 |
-| injector_abnormality | 4 | 0 | 925 | 0 | 0 | 196 | 0 | 0 | 0 |
-| lubrication_degradation | 0 | 0 | 0 | 652 | 0 | 35 | 438 | 0 | 0 |
-| misfire_condition | 272 | 0 | 0 | 0 | 853 | 0 | 0 | 0 | 0 |
+| combustion_instability | 1107 | 0 | 0 | 0 | 13 | 5 | 0 | 0 | 0 |
+| cooling_degradation | 0 | 1106 | 0 | 0 | 0 | 10 | 0 | 3 | 6 |
+| injector_abnormality | 2 | 0 | 1117 | 0 | 0 | 6 | 0 | 0 | 0 |
+| lubrication_degradation | 0 | 0 | 0 | 1092 | 0 | 6 | 27 | 0 | 0 |
+| misfire_condition | 86 | 0 | 0 | 0 | 1039 | 0 | 0 | 0 | 0 |
 | none | 0 | 0 | 0 | 0 | 0 | 2400 | 0 | 0 | 0 |
-| oil_pressure_loss | 0 | 0 | 0 | 0 | 0 | 1 | 1124 | 0 | 0 |
-| overheating_trend | 0 | 30 | 0 | 0 | 0 | 9 | 0 | 1086 | 0 |
+| oil_pressure_loss | 0 | 0 | 0 | 5 | 0 | 0 | 1120 | 0 | 0 |
+| overheating_trend | 0 | 51 | 0 | 0 | 0 | 2 | 0 | 1072 | 0 |
 | sensor_drift | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1125 |

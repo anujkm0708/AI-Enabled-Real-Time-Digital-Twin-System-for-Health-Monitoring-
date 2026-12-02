@@ -228,29 +228,35 @@ def _format_cm_markdown(labels: List[str], cm: List[List[int]]) -> str:
 
 
 def write_markdown_report(results: Dict[str, Any], out_path: str) -> None:
+    cv_new_meta = results["grouped_cv_new_ge015"]
+    n_missions_total = cv_new_meta["n_missions"]
+    low_mission_classes = [
+        lbl for lbl, cnt in cv_new_meta["mission_counts_per_class"].items() if cnt < 2
+    ]
     lines = [
         "# Fault Classifier Evaluation Report",
         "",
         "## 1. Mission-Grouped Cross-Validation (`GroupKFold(n_splits=5)` on `mission_id`)",
         "",
-        "Note on `aerotwin_dataset.csv`: the dataset contains 50 missions (25 healthy, 25 faulty). "
-        "Because faulty missions were sampled uniformly at random across 8 fault classes, "
-        "`injector_abnormality` and `lubrication_degradation` appear in only 1 mission each in this CSV. "
-        "Any strict mission-grouped split therefore has 0 training rows for a 1-mission class when that "
-        "mission is held out.",
-        "",
+        f"Evaluated on `aerotwin_dataset.csv` ({n_missions_total} missions total).",
     ]
+    if low_mission_classes:
+        lines.append(
+            f"Note: classes with <2 missions ({', '.join(low_mission_classes)}) cannot be learned in folds where their sole mission is held out."
+        )
+    lines.append("")
 
     for key, title in [
         ("grouped_cv_old_gt06", "Before: Old Severity Filter (`fault_severity > 0.6`)"),
         ("grouped_cv_new_ge015", f"After: Updated Severity Filter (`fault_severity >= {MIN_TRAIN_SEVERITY}`)"),
     ]:
         cv = results[key]
+        n_multi = len(cv["multi_mission_classes"])
         lines.append(f"### {title}")
         lines.append(f"- Rows: `{cv['n_rows']}`, Missions: `{cv['n_missions']}`")
-        lines.append(f"- **Macro F1 (all 9 classes):** `{cv['macro_f1']:.4f}`")
+        lines.append(f"- **Macro F1 (all {len(cv['labels'])} classes):** `{cv['macro_f1']:.4f}`")
         lines.append(
-            f"- **Macro F1 (7 multi-mission classes, >=2 missions):** "
+            f"- **Macro F1 ({n_multi} multi-mission classes, >=2 missions):** "
             f"`{cv['macro_f1_multi_mission_classes']:.4f}`"
         )
         lines.append(f"- **Accuracy:** `{cv['accuracy']:.4f}`")
